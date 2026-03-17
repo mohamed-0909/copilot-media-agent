@@ -10,7 +10,8 @@ const execAsync = promisify(exec);
  * NOTE: This requires FFmpeg to be installed on the system.
  * Download from: https://ffmpeg.org/download.html
  *
- * This wrapper provides basic video creation capabilities using fluent-ffmpeg.
+ * This wrapper provides basic video creation capabilities. Uses fluent-ffmpeg for
+ * frame-to-MP4 assembly and exec() for FFmpeg availability detection and version queries.
  */
 export class FFmpegWrapper {
   private available: boolean | null = null;

@@ -9,7 +9,7 @@ const PARTICIPANT_ID = 'media.agent';
  */
 const WELCOME_MESSAGE = `# 🎬 Copilot Media Agent
 
-Welcome! I can help you create **videos**, **presentations**, and **storyboards** from natural language.
+Welcome! I can help you create **professional videos**, **presentations**, and **storyboards** from natural language or images.
 
 ## Available Commands
 
@@ -17,6 +17,7 @@ Welcome! I can help you create **videos**, **presentations**, and **storyboards*
 |---------|-------------|
 | \`/video\` | Generate a script **and render an actual MP4 video file** |
 | \`/render\` | Render a topic directly into an MP4 video file |
+| \`/animate\` | **Animate an image** into a cinematic MP4 with Ken Burns motion, subtitles, and 3D text |
 | \`/slides\` | Generate a PowerPoint/Markdown presentation |
 | \`/storyboard\` | Create a visual storyboard outline with shot types |
 | \`/template\` | Browse available video & slide templates |
@@ -27,12 +28,14 @@ Welcome! I can help you create **videos**, **presentations**, and **storyboards*
 \`\`\`
 @media /video How machine learning works
 @media /render Introduction to TypeScript
+@media /animate product.png A 30-second showcase for our smart watch
 @media /slides Introduction to TypeScript
 @media /storyboard A product demo for a SaaS app
-@media /template
 \`\`\`
 
-> **Tip:** Install [FFmpeg](https://ffmpeg.org/download.html) to enable actual MP4 video generation.
+> **Tips:**
+> - Install [FFmpeg](https://ffmpeg.org/download.html) to enable actual MP4 video generation.
+> - Use \`/animate\` with an image file in your workspace for professional 3D-style product videos.
 
 ---
 *Powered by GitHub Copilot Language Models*`;
@@ -51,6 +54,7 @@ async function chatHandler(
       case 'video':
       case 'storyboard':
       case 'render':
+      case 'animate':
         await videoAgentHandler(request, context, stream, token);
         break;
 

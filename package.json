@@ -43,6 +43,10 @@
             "description": "Render a video script into an actual MP4 video file"
           },
           {
+            "name": "animate",
+            "description": "Animate an image into a cinematic MP4 with Ken Burns motion, subtitles, and 3D text overlays"
+          },
+          {
             "name": "slides",
             "description": "Generate a presentation/slide deck from a topic"
           },
