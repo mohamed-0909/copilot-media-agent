@@ -1,0 +1,24 @@
+{
+  "name": "Product Demo",
+  "description": "Product demonstration video template",
+  "type": "video",
+  "structure": {
+    "sections": [
+      { "name": "Intro", "description": "Product name and value proposition", "suggestedDuration": "30sec" },
+      { "name": "The Problem", "description": "Pain point being solved", "suggestedDuration": "1min" },
+      { "name": "Product Overview", "description": "High-level feature tour", "suggestedDuration": "1min" },
+      { "name": "Feature 1 Demo", "description": "Detailed walkthrough of key feature", "suggestedDuration": "2min" },
+      { "name": "Feature 2 Demo", "description": "Second key feature demo", "suggestedDuration": "2min" },
+      { "name": "Integration & Workflow", "description": "How it fits into existing workflow", "suggestedDuration": "2min" },
+      { "name": "Testimonial / Social Proof", "description": "Customer quotes or metrics", "suggestedDuration": "1min" },
+      { "name": "Pricing & CTA", "description": "Plans and next steps", "suggestedDuration": "1min" }
+    ]
+  },
+  "style": {
+    "theme": "corporate",
+    "colors": {
+      "primary": "#0EA5E9",
+      "secondary": "#F8FAFC"
+    }
+  }
+}

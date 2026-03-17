@@ -1,0 +1,25 @@
+{
+  "name": "Tech Talk",
+  "description": "Technical presentation template for developer talks and demos",
+  "type": "slides",
+  "structure": {
+    "sections": [
+      { "name": "Title", "description": "Talk title, speaker name, event/date", "suggestedDuration": "1min" },
+      { "name": "About Me", "description": "Speaker introduction", "suggestedDuration": "1min" },
+      { "name": "The Problem", "description": "Problem statement and motivation", "suggestedDuration": "3min" },
+      { "name": "The Solution", "description": "Your approach and architecture", "suggestedDuration": "5min" },
+      { "name": "Live Demo", "description": "Code demonstration", "suggestedDuration": "10min" },
+      { "name": "Deep Dive", "description": "Technical details", "suggestedDuration": "8min" },
+      { "name": "Challenges & Lessons", "description": "What you learned", "suggestedDuration": "3min" },
+      { "name": "Conclusion", "description": "Summary and next steps", "suggestedDuration": "2min" },
+      { "name": "Q&A", "description": "Open questions", "suggestedDuration": "5min" }
+    ]
+  },
+  "style": {
+    "theme": "modern",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#6366F1"
+    }
+  }
+}
