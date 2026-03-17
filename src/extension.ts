@@ -15,7 +15,8 @@ Welcome! I can help you create **videos**, **presentations**, and **storyboards*
 
 | Command | Description |
 |---------|-------------|
-| \`/video\` | Generate a video script with scenes, narration & production notes |
+| \`/video\` | Generate a script **and render an actual MP4 video file** |
+| \`/render\` | Render a topic directly into an MP4 video file |
 | \`/slides\` | Generate a PowerPoint/Markdown presentation |
 | \`/storyboard\` | Create a visual storyboard outline with shot types |
 | \`/template\` | Browse available video & slide templates |
@@ -25,10 +26,13 @@ Welcome! I can help you create **videos**, **presentations**, and **storyboards*
 
 \`\`\`
 @media /video How machine learning works
+@media /render Introduction to TypeScript
 @media /slides Introduction to TypeScript
 @media /storyboard A product demo for a SaaS app
 @media /template
 \`\`\`
+
+> **Tip:** Install [FFmpeg](https://ffmpeg.org/download.html) to enable actual MP4 video generation.
 
 ---
 *Powered by GitHub Copilot Language Models*`;
@@ -46,6 +50,7 @@ async function chatHandler(
     switch (request.command) {
       case 'video':
       case 'storyboard':
+      case 'render':
         await videoAgentHandler(request, context, stream, token);
         break;
 
@@ -121,6 +126,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand('media.createStoryboard', async (topic: string) => {
       vscode.window.showInformationMessage(`Creating storyboard for: ${topic}`);
+    }),
+    vscode.commands.registerCommand('media.renderVideo', async (script) => {
+      vscode.window.showInformationMessage(`Rendering video: ${script?.title ?? 'Unknown'}`);
     })
   );
 

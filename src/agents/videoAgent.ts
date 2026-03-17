@@ -1,6 +1,19 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
+import { promises as fs } from 'fs';
 import { formatVideoScript, formatStoryboard } from '../utils/videoScriptGenerator';
 import { VideoScript } from './types';
+import { renderVideo, checkFFmpegAvailable } from '../utils/videoRenderer';
+
+/**
+ * Sanitises a string so it is safe to use as a file name.
+ */
+function sanitizeFilename(name: string): string {
+  return name
+    .replace(/[^a-zA-Z0-9_\- ]/g, '')
+    .replace(/\s+/g, '_')
+    .substring(0, 80);
+}
 
 /**
  * System prompt for video script generation.
@@ -49,7 +62,7 @@ When given a topic, generate a detailed storyboard in JSON format with this stru
 Focus on visual storytelling. Be specific about shot composition and visual elements.`;
 
 /**
- * Handles video-related chat commands (/video and /storyboard).
+ * Handles video-related chat commands (/video, /storyboard, and /render).
  *
  * @param request - The chat request from the user
  * @param context - The chat context
@@ -65,11 +78,17 @@ export async function videoAgentHandler(
   const command = request.command;
   const userPrompt = request.prompt.trim();
 
+  if (command === 'render') {
+    await handleRender(userPrompt, stream, token);
+    return;
+  }
+
   if (!userPrompt) {
     stream.markdown(
       '🎬 Please provide a topic for your video. For example:\n\n' +
         '> `@media /video How to use GitHub Copilot effectively`\n\n' +
-        '> `@media /storyboard A product demo for a task management app`'
+        '> `@media /storyboard A product demo for a task management app`\n\n' +
+        '> `@media /render How machine learning works`'
     );
     return;
   }
@@ -83,16 +102,19 @@ export async function videoAgentHandler(
 }
 
 /**
- * Generates a video script for the given topic.
+ * Generates a video script for the given topic, then renders it to an MP4.
  */
 async function handleVideoScript(
   topic: string,
   stream: vscode.ChatResponseStream,
   token: vscode.CancellationToken
 ): Promise<void> {
-  stream.markdown(`# 🎬 Generating Video Script\n\n**Topic:** ${topic}\n\n---\n\n`);
-  stream.markdown('⏳ Crafting your video script...\n\n');
+  stream.markdown(`# 🎬 Generating Video\n\n**Topic:** ${topic}\n\n---\n\n`);
 
+  // Step 1: Generate the script
+  stream.markdown('📝 **Step 1/3:** Writing script...\n\n');
+
+  let script: VideoScript;
   try {
     const models = await vscode.lm.selectChatModels({ family: 'gpt-4o' });
     if (models.length === 0) {
@@ -114,26 +136,174 @@ async function handleVideoScript(
       rawResponse += chunk;
     }
 
-    const script = parseVideoScript(rawResponse, topic);
-    stream.markdown(formatVideoScript(script));
+    script = parseVideoScript(rawResponse, topic);
+  } catch {
+    script = generateFallbackScript(topic);
+    stream.markdown(
+      '\n\n> ⚠️ *Generated using fallback template. For AI-powered scripts, ensure GitHub Copilot is active.*\n\n'
+    );
+  }
 
+  stream.markdown(formatVideoScript(script));
+
+  // Step 2: Check FFmpeg
+  stream.markdown('\n🔧 **Step 2/3:** Checking video renderer...\n\n');
+  const canRender = await checkFFmpegAvailable();
+
+  if (!canRender) {
+    stream.markdown(
+      '⚠️ **FFmpeg not found.** Install FFmpeg to enable actual video rendering.\n\n' +
+        '> Install from [ffmpeg.org](https://ffmpeg.org/download.html), then use `/render` to create the video.\n\n'
+    );
     stream.button({
       command: 'media.exportScript',
       title: '💾 Export Script',
       arguments: [script]
     });
-
     stream.button({
       command: 'media.createStoryboard',
       title: '🎨 Generate Storyboard',
       arguments: [topic]
     });
-  } catch (error) {
-    const fallback = generateFallbackScript(topic);
-    stream.markdown(formatVideoScript(fallback));
+    return;
+  }
+
+  // Step 3: Render the video
+  stream.markdown('🎥 **Step 3/3:** Rendering video...\n\n');
+
+  const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+  if (!workspaceFolder) {
     stream.markdown(
-      '\n\n> ⚠️ *Generated using fallback template. For AI-powered scripts, ensure GitHub Copilot is active.*'
+      '⚠️ No workspace folder open. Please open a folder to save the video.\n\n'
     );
+    stream.button({
+      command: 'media.exportScript',
+      title: '💾 Export Script',
+      arguments: [script]
+    });
+    return;
+  }
+
+  try {
+    const outputDir = path.join(workspaceFolder.uri.fsPath, 'generated-videos');
+    await fs.mkdir(outputDir, { recursive: true });
+    const outputPath = path.join(outputDir, `${sanitizeFilename(script.title)}.mp4`);
+
+    // Show per-scene progress
+    for (let i = 0; i < script.scenes.length; i++) {
+      stream.markdown(`  🎬 Rendering scene ${i + 1}/${script.scenes.length}...\n`);
+    }
+
+    const videoPath = await renderVideo(script, outputPath);
+
+    stream.markdown(`\n✅ **Video generated!** Saved to: \`${videoPath}\`\n\n`);
+
+    stream.button({
+      command: 'vscode.open',
+      title: '▶️ Open Video',
+      arguments: [vscode.Uri.file(videoPath)]
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    stream.markdown(`\n❌ **Rendering failed:** ${message}\n\n`);
+    stream.markdown(
+      '> The script above was generated successfully. Install/configure FFmpeg and try `/render` again.\n\n'
+    );
+  }
+
+  stream.button({
+    command: 'media.exportScript',
+    title: '💾 Export Script',
+    arguments: [script]
+  });
+  stream.button({
+    command: 'media.createStoryboard',
+    title: '🎨 Generate Storyboard',
+    arguments: [topic]
+  });
+}
+
+/**
+ * Handles the /render command: generates a fresh script and renders it to MP4.
+ */
+async function handleRender(
+  topic: string,
+  stream: vscode.ChatResponseStream,
+  token: vscode.CancellationToken
+): Promise<void> {
+  if (!topic) {
+    stream.markdown(
+      '🎥 Please provide a topic to render. For example:\n\n' +
+        '> `@media /render How machine learning works`'
+    );
+    return;
+  }
+
+  stream.markdown(`# 🎥 Rendering Video\n\n**Topic:** ${topic}\n\n---\n\n`);
+
+  // Check FFmpeg first
+  const canRender = await checkFFmpegAvailable();
+  if (!canRender) {
+    stream.markdown(
+      '❌ **FFmpeg is not installed.** Video rendering requires FFmpeg.\n\n' +
+        '> Install from [ffmpeg.org](https://ffmpeg.org/download.html) and try again.\n\n'
+    );
+    return;
+  }
+
+  const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+  if (!workspaceFolder) {
+    stream.markdown('❌ No workspace folder open. Please open a folder first.\n\n');
+    return;
+  }
+
+  // Generate the script
+  stream.markdown('📝 Writing script...\n\n');
+  let script: VideoScript;
+  try {
+    const models = await vscode.lm.selectChatModels({ family: 'gpt-4o' });
+    if (models.length === 0) {
+      script = generateFallbackScript(topic);
+    } else {
+      const model = models[0];
+      const messages = [
+        vscode.LanguageModelChatMessage.User(
+          `${VIDEO_SCRIPT_SYSTEM_PROMPT}\n\nGenerate a video script for: "${topic}"\n\nRespond ONLY with valid JSON.`
+        )
+      ];
+      let rawResponse = '';
+      const response = await model.sendRequest(messages, {}, token);
+      for await (const chunk of response.text) {
+        rawResponse += chunk;
+      }
+      script = parseVideoScript(rawResponse, topic);
+    }
+  } catch {
+    script = generateFallbackScript(topic);
+  }
+
+  // Render to MP4
+  stream.markdown('🎥 Rendering frames and assembling MP4...\n\n');
+  for (let i = 0; i < script.scenes.length; i++) {
+    stream.markdown(`  🎬 Rendering scene ${i + 1}/${script.scenes.length}...\n`);
+  }
+
+  try {
+    const outputDir = path.join(workspaceFolder.uri.fsPath, 'generated-videos');
+    await fs.mkdir(outputDir, { recursive: true });
+    const outputPath = path.join(outputDir, `${sanitizeFilename(script.title)}.mp4`);
+
+    const videoPath = await renderVideo(script, outputPath);
+    stream.markdown(`\n✅ **Video rendered!** Saved to: \`${videoPath}\`\n\n`);
+
+    stream.button({
+      command: 'vscode.open',
+      title: '▶️ Open Video',
+      arguments: [vscode.Uri.file(videoPath)]
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    stream.markdown(`\n❌ **Rendering failed:** ${message}\n\n`);
   }
 }
 

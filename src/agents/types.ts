@@ -105,3 +105,23 @@ export interface ExportOptions {
   /** Whether to include speaker notes */
   includeNotes: boolean;
 }
+
+/** Options for rendering video frames and output */
+export interface VideoRenderOptions {
+  /** Frame width in pixels (default: 1920) */
+  width?: number;
+  /** Frame height in pixels (default: 1080) */
+  height?: number;
+  /** Frames per second (default: 1) */
+  fps?: number;
+  /** Background colour hex (default: '#1a1a2e') */
+  backgroundColor?: string;
+  /** Primary text colour hex (default: '#ffffff') */
+  textColor?: string;
+  /** Accent colour hex (default: '#e94560') */
+  accentColor?: string;
+  /** Font family (default: 'sans-serif') */
+  fontFamily?: string;
+  /** Whether to include fade transition frames (default: true) */
+  includeTransitions?: boolean;
+}
