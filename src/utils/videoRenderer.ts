@@ -6,9 +6,14 @@ import { VideoScript, Scene, VideoRenderOptions } from '../agents/types';
 import { FFmpegWrapper } from './ffmpegWrapper';
 
 /**
- * Resolved rendering options with all defaults filled in.
+ * Resolved rendering options with all optional fields made required, using defaults.
  */
 type ResolvedOptions = Required<VideoRenderOptions>;
+
+/** Maximum number of narration lines to render on a scene frame. */
+const MAX_NARRATION_LINES = 5;
+/** Maximum number of visual-note lines to render on a scene frame. */
+const MAX_VISUAL_NOTE_LINES = 2;
 
 const DEFAULT_OPTIONS: ResolvedOptions = {
   width: 1920,
@@ -127,7 +132,7 @@ async function renderTitleCard(title: string, opts: ResolvedOptions): Promise<Bu
   }
 
   ctx.textAlign = 'left';
-  return canvas.toBuffer('image/png') as Buffer;
+  return canvas.toBuffer('image/png');
 }
 
 /**
@@ -166,7 +171,7 @@ async function renderOutroCard(title: string, opts: ResolvedOptions): Promise<Bu
   ctx.stroke();
 
   ctx.textAlign = 'left';
-  return canvas.toBuffer('image/png') as Buffer;
+  return canvas.toBuffer('image/png');
 }
 
 /**
@@ -178,7 +183,7 @@ async function renderTransitionFrame(opts: ResolvedOptions): Promise<Buffer> {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, opts.width, opts.height);
-  return canvas.toBuffer('image/png') as Buffer;
+  return canvas.toBuffer('image/png');
 }
 
 /**
@@ -242,8 +247,7 @@ export async function renderSceneFrame(
   const narrationLines = wrapText(ctx, scene.narration, opts.width - 300);
   const lineHeight = 40;
   const startY = opts.height / 2 - 40;
-  const maxNarrationLines = 5;
-  for (let i = 0; i < Math.min(narrationLines.length, maxNarrationLines); i++) {
+  for (let i = 0; i < Math.min(narrationLines.length, MAX_NARRATION_LINES); i++) {
     ctx.fillText(narrationLines[i], opts.width / 2, startY + i * lineHeight);
   }
 
@@ -254,7 +258,7 @@ export async function renderSceneFrame(
     ctx.textAlign = 'center';
     const visualLines = wrapText(ctx, `📽 ${scene.visualNotes}`, opts.width - 300);
     const bottomY = opts.height - 120;
-    for (let i = 0; i < Math.min(visualLines.length, 2); i++) {
+    for (let i = 0; i < Math.min(visualLines.length, MAX_VISUAL_NOTE_LINES); i++) {
       ctx.fillText(visualLines[i], opts.width / 2, bottomY + i * 30);
     }
   }
@@ -268,7 +272,7 @@ export async function renderSceneFrame(
   }
 
   ctx.textAlign = 'left';
-  return canvas.toBuffer('image/png') as Buffer;
+  return canvas.toBuffer('image/png');
 }
 
 /**
@@ -285,12 +289,14 @@ export async function checkFFmpegAvailable(): Promise<boolean> {
  * @param script      - The video script with scenes
  * @param outputPath  - Where to save the MP4
  * @param options     - Rendering options (resolution, fps, theme)
+ * @param onProgress  - Optional callback fired as each scene frame is rendered
  * @returns The output file path
  */
 export async function renderVideo(
   script: VideoScript,
   outputPath: string,
-  options: VideoRenderOptions = {}
+  options: VideoRenderOptions = {},
+  onProgress?: (sceneIndex: number, total: number) => void
 ): Promise<string> {
   const opts: ResolvedOptions = { ...DEFAULT_OPTIONS, ...options };
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'media-agent-frames-'));
@@ -320,6 +326,7 @@ export async function renderVideo(
     // Render each scene
     for (let si = 0; si < script.scenes.length; si++) {
       const scene = script.scenes[si];
+      onProgress?.(si, script.scenes.length);
       const sceneBuffer = await renderSceneFrame(scene, script.scenes.length, opts);
       const durationSecs = parseDuration(scene.duration);
       const numFrames = Math.max(1, Math.floor(opts.fps * durationSecs));

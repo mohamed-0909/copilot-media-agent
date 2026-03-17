@@ -5,6 +5,9 @@ import { formatVideoScript, formatStoryboard } from '../utils/videoScriptGenerat
 import { VideoScript } from './types';
 import { renderVideo, checkFFmpegAvailable } from '../utils/videoRenderer';
 
+/** Maximum number of characters in a sanitised output filename. */
+const MAX_FILENAME_LENGTH = 80;
+
 /**
  * Sanitises a string so it is safe to use as a file name.
  */
@@ -12,7 +15,7 @@ function sanitizeFilename(name: string): string {
   return name
     .replace(/[^a-zA-Z0-9_\- ]/g, '')
     .replace(/\s+/g, '_')
-    .substring(0, 80);
+    .substring(0, MAX_FILENAME_LENGTH);
 }
 
 /**
@@ -189,12 +192,14 @@ async function handleVideoScript(
     await fs.mkdir(outputDir, { recursive: true });
     const outputPath = path.join(outputDir, `${sanitizeFilename(script.title)}.mp4`);
 
-    // Show per-scene progress
-    for (let i = 0; i < script.scenes.length; i++) {
-      stream.markdown(`  🎬 Rendering scene ${i + 1}/${script.scenes.length}...\n`);
-    }
-
-    const videoPath = await renderVideo(script, outputPath);
+    const videoPath = await renderVideo(
+      script,
+      outputPath,
+      {},
+      (sceneIndex, total) => {
+        stream.markdown(`  🎬 Rendering scene ${sceneIndex + 1}/${total}...\n`);
+      }
+    );
 
     stream.markdown(`\n✅ **Video generated!** Saved to: \`${videoPath}\`\n\n`);
 
@@ -284,16 +289,20 @@ async function handleRender(
 
   // Render to MP4
   stream.markdown('🎥 Rendering frames and assembling MP4...\n\n');
-  for (let i = 0; i < script.scenes.length; i++) {
-    stream.markdown(`  🎬 Rendering scene ${i + 1}/${script.scenes.length}...\n`);
-  }
 
   try {
     const outputDir = path.join(workspaceFolder.uri.fsPath, 'generated-videos');
     await fs.mkdir(outputDir, { recursive: true });
     const outputPath = path.join(outputDir, `${sanitizeFilename(script.title)}.mp4`);
 
-    const videoPath = await renderVideo(script, outputPath);
+    const videoPath = await renderVideo(
+      script,
+      outputPath,
+      {},
+      (sceneIndex, total) => {
+        stream.markdown(`  🎬 Rendering scene ${sceneIndex + 1}/${total}...\n`);
+      }
+    );
     stream.markdown(`\n✅ **Video rendered!** Saved to: \`${videoPath}\`\n\n`);
 
     stream.button({
