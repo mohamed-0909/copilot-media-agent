@@ -1,5 +1,6 @@
 import { exec } from 'child_process';
 import { promisify } from 'util';
+import * as path from 'path';
 
 const execAsync = promisify(exec);
 
@@ -9,8 +10,8 @@ const execAsync = promisify(exec);
  * NOTE: This requires FFmpeg to be installed on the system.
  * Download from: https://ffmpeg.org/download.html
  *
- * This wrapper provides basic video creation capabilities.
- * For production use, consider using a more robust FFmpeg wrapper library.
+ * This wrapper provides basic video creation capabilities. Uses fluent-ffmpeg for
+ * frame-to-MP4 assembly and exec() for FFmpeg availability detection and version queries.
  */
 export class FFmpegWrapper {
   private available: boolean | null = null;
@@ -36,10 +37,45 @@ export class FFmpegWrapper {
   }
 
   /**
+   * Combines a directory of sequentially numbered PNG frames into an MP4 video.
+   *
+   * Expects frames named `frame_00000.png`, `frame_00001.png`, etc.
+   *
+   * @param framesDir  - Directory containing the PNG frame files
+   * @param outputPath - Absolute path for the output `.mp4` file
+   * @param fps        - Frames per second for the output video
+   * @returns Promise resolving to the output path
+   */
+  async createVideoFromFrames(framesDir: string, outputPath: string, fps: number): Promise<string> {
+    if (!(await this.isAvailable())) {
+      throw new Error(
+        'FFmpeg is not installed. Please install FFmpeg from https://ffmpeg.org/download.html'
+      );
+    }
+
+    return new Promise((resolve, reject) => {
+      // Use fluent-ffmpeg via dynamic import
+      import('fluent-ffmpeg')
+        .then(({ default: ffmpeg }) => {
+          ffmpeg()
+            .input(path.join(framesDir, 'frame_%05d.png'))
+            .inputFPS(fps)
+            .videoCodec('libx264')
+            .outputOptions(['-pix_fmt yuv420p'])
+            .output(outputPath)
+            .on('end', () => resolve(outputPath))
+            .on('error', (err: Error) => reject(err))
+            .run();
+        })
+        .catch(reject);
+    });
+  }
+
+  /**
    * Creates a simple slideshow video from a list of image files.
    *
-   * @param imagePaths - Array of absolute paths to image files
-   * @param outputPath - Absolute path for the output video file
+   * @param imagePaths       - Array of absolute paths to image files
+   * @param outputPath       - Absolute path for the output video file
    * @param durationPerSlide - Duration in seconds for each slide (default: 3)
    * @returns Promise resolving to the output path
    */
@@ -84,40 +120,6 @@ export class FFmpegWrapper {
   }
 
   /**
-   * Creates a video from a text script by generating title cards.
-   *
-   * NOTE: This is a stub implementation. Full implementation would require
-   * generating image frames for each scene using a graphics library.
-   *
-   * @param _title - Video title
-   * @param _scenes - Array of scene descriptions
-   * @param _outputPath - Output video file path
-   * @returns Promise resolving to the output path
-   */
-  async createTextVideo(
-    _title: string,
-    _scenes: string[],
-    _outputPath: string
-  ): Promise<string> {
-    if (!(await this.isAvailable())) {
-      throw new Error(
-        'FFmpeg is not installed. Please install FFmpeg from https://ffmpeg.org/download.html'
-      );
-    }
-
-    // Stub: in a real implementation, this would:
-    // 1. Generate image frames for each scene using a graphics library (e.g., canvas, sharp)
-    // 2. Combine frames into a video using FFmpeg
-    // 3. Add audio narration (TTS) if available
-
-    throw new Error(
-      'createTextVideo is not fully implemented. ' +
-        'This stub demonstrates the API. For full implementation, ' +
-        'you would need a graphics library to generate frames.'
-    );
-  }
-
-  /**
    * Gets the installed FFmpeg version string.
    *
    * @returns Promise resolving to the version string, or null if not available
@@ -132,3 +134,4 @@ export class FFmpegWrapper {
     }
   }
 }
+

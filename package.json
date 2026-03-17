@@ -36,7 +36,15 @@
         "commands": [
           {
             "name": "video",
-            "description": "Generate a video script and storyboard from a topic"
+            "description": "Generate a video script and render an actual MP4 video file"
+          },
+          {
+            "name": "render",
+            "description": "Render a video script into an actual MP4 video file"
+          },
+          {
+            "name": "animate",
+            "description": "Animate an image into a cinematic MP4 with Ken Burns motion, subtitles, and 3D text overlays"
           },
           {
             "name": "slides",
@@ -56,6 +64,13 @@
           }
         ]
       }
+    ],
+    "commands": [
+      {
+        "command": "media.renderVideo",
+        "title": "Media Agent: Render Video",
+        "category": "Media Agent"
+      }
     ]
   },
   "scripts": {
@@ -67,9 +82,12 @@
     "test": "node ./out/test/runTest.js"
   },
   "dependencies": {
+    "canvas": "^3.2.1",
+    "fluent-ffmpeg": "^2.1.3",
     "pptxgenjs": "^3.12.0"
   },
   "devDependencies": {
+    "@types/fluent-ffmpeg": "^2.1.28",
     "@types/mocha": "^10.0.6",
     "@types/node": "20.x",
     "@types/vscode": "^1.90.0",
