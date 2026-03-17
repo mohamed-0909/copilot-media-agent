@@ -1,0 +1,25 @@
+{
+  "name": "Tutorial Video",
+  "description": "Step-by-step tutorial video template",
+  "type": "video",
+  "structure": {
+    "sections": [
+      { "name": "Hook", "description": "Grab attention – show the end result", "suggestedDuration": "30sec" },
+      { "name": "Introduction", "description": "Introduce yourself and the topic", "suggestedDuration": "1min" },
+      { "name": "Prerequisites", "description": "What viewers need before starting", "suggestedDuration": "1min" },
+      { "name": "Step 1", "description": "First step with clear visuals", "suggestedDuration": "2min" },
+      { "name": "Step 2", "description": "Second step", "suggestedDuration": "2min" },
+      { "name": "Step 3", "description": "Third step", "suggestedDuration": "2min" },
+      { "name": "Common Mistakes", "description": "Pitfalls to avoid", "suggestedDuration": "1min" },
+      { "name": "Recap", "description": "Summary of what was covered", "suggestedDuration": "1min" },
+      { "name": "Call to Action", "description": "Subscribe, like, comment", "suggestedDuration": "30sec" }
+    ]
+  },
+  "style": {
+    "theme": "creative",
+    "colors": {
+      "primary": "#10B981",
+      "secondary": "#F3F4F6"
+    }
+  }
+}

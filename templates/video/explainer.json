@@ -1,0 +1,23 @@
+{
+  "name": "Explainer Video",
+  "description": "Concept explainer video template",
+  "type": "video",
+  "structure": {
+    "sections": [
+      { "name": "Hook", "description": "Engaging question or surprising fact", "suggestedDuration": "20sec" },
+      { "name": "Context", "description": "Background and why it matters", "suggestedDuration": "1min" },
+      { "name": "Core Concept", "description": "The main idea explained simply", "suggestedDuration": "2min" },
+      { "name": "How It Works", "description": "Mechanism or process breakdown", "suggestedDuration": "3min" },
+      { "name": "Real-World Examples", "description": "Concrete use cases", "suggestedDuration": "2min" },
+      { "name": "Common Misconceptions", "description": "Addressing myths", "suggestedDuration": "1min" },
+      { "name": "Summary", "description": "Key takeaways", "suggestedDuration": "30sec" }
+    ]
+  },
+  "style": {
+    "theme": "modern",
+    "colors": {
+      "primary": "#7C3AED",
+      "secondary": "#E5E7EB"
+    }
+  }
+}

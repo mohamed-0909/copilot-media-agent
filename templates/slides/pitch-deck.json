@@ -1,0 +1,26 @@
+{
+  "name": "Pitch Deck",
+  "description": "Startup and product pitch deck template",
+  "type": "slides",
+  "structure": {
+    "sections": [
+      { "name": "Cover", "description": "Company name, tagline, date", "suggestedDuration": "1min" },
+      { "name": "The Problem", "description": "Pain point and market gap", "suggestedDuration": "2min" },
+      { "name": "The Solution", "description": "Your product/service overview", "suggestedDuration": "3min" },
+      { "name": "Product Demo", "description": "Screenshots or live demo", "suggestedDuration": "4min" },
+      { "name": "Market Opportunity", "description": "TAM/SAM/SOM analysis", "suggestedDuration": "2min" },
+      { "name": "Business Model", "description": "How you make money", "suggestedDuration": "2min" },
+      { "name": "Traction", "description": "Key metrics and milestones", "suggestedDuration": "2min" },
+      { "name": "Team", "description": "Founders and key hires", "suggestedDuration": "2min" },
+      { "name": "Financials", "description": "Revenue projections and ask", "suggestedDuration": "2min" },
+      { "name": "Ask", "description": "Funding ask and use of funds", "suggestedDuration": "2min" }
+    ]
+  },
+  "style": {
+    "theme": "corporate",
+    "colors": {
+      "primary": "#1E3A5F",
+      "secondary": "#F59E0B"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "name": "copilot-media-agent",
+  "displayName": "Copilot Media Agent - Video & Presentation Generator",
+  "description": "A GitHub Copilot Chat Participant for generating videos, presentations, and storyboards from natural language",
+  "version": "0.1.0",
+  "publisher": "mohamed-0909",
+  "icon": "assets/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "copilot",
+    "ai",
+    "video",
+    "presentation",
+    "slides",
+    "storyboard",
+    "media"
+  ],
+  "activationEvents": [
+    "onChatParticipant:media.agent"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "media.agent",
+        "fullName": "Media Agent",
+        "name": "media",
+        "description": "Generate videos, presentations, and storyboards from natural language",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "video",
+            "description": "Generate a video script and storyboard from a topic"
+          },
+          {
+            "name": "slides",
+            "description": "Generate a presentation/slide deck from a topic"
+          },
+          {
+            "name": "storyboard",
+            "description": "Create a visual storyboard outline"
+          },
+          {
+            "name": "template",
+            "description": "Browse and apply video/slide templates"
+          },
+          {
+            "name": "export",
+            "description": "Export generated content to files"
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run build && npm run lint",
+    "lint": "eslint src",
+    "test": "node ./out/test/runTest.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.6",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.90.0",
+    "@typescript-eslint/eslint-plugin": "^7.11.0",
+    "@typescript-eslint/parser": "^7.11.0",
+    "@vscode/test-electron": "^2.4.0",
+    "eslint": "^8.57.0",
+    "glob": "^10.4.1",
+    "mocha": "^10.4.0",
+    "typescript": "^5.4.5"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Default Presentation",
+  "description": "A clean, general-purpose presentation template",
+  "type": "slides",
+  "structure": {
+    "sections": [
+      { "name": "Title Slide", "description": "Title, subtitle, and author", "suggestedDuration": "1min" },
+      { "name": "Agenda", "description": "Overview of topics to be covered", "suggestedDuration": "2min" },
+      { "name": "Introduction", "description": "Background and context", "suggestedDuration": "3min" },
+      { "name": "Main Content", "description": "Core content slides", "suggestedDuration": "10min" },
+      { "name": "Summary", "description": "Key takeaways", "suggestedDuration": "2min" },
+      { "name": "Q&A", "description": "Questions and answers", "suggestedDuration": "5min" }
+    ]
+  },
+  "style": {
+    "theme": "modern",
+    "colors": {
+      "primary": "#2563EB",
+      "secondary": "#64748B"
+    }
+  }
+}
